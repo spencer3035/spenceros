@@ -1,5 +1,3 @@
-#![allow(dead_code)]
-
 use core::alloc::GlobalAlloc;
 
 use crate::mutex::Mutex;
@@ -165,22 +163,6 @@ impl<const N: usize, const P: usize> core::fmt::Display for Buddy<N, P> {
         }
 
         Ok(())
-    }
-}
-
-/// Finds the offset that there are `n` consecatvie zeros
-fn find_n_consec_zero_with_align(mask: u64, n: u8, align: u8) -> Option<u8> {
-    let mut offset = 0;
-    while (!mask << offset).leading_ones() < n as u32 {
-        offset += align;
-        if offset >= 64 {
-            break;
-        }
-    }
-    if (!mask << offset).leading_ones() >= n as u32 {
-        Some(offset)
-    } else {
-        None
     }
 }
 
@@ -369,6 +351,22 @@ impl<const N: usize, const P: usize> Buddy<N, P> {
 #[cfg(test)]
 mod test {
     use super::*;
+
+    /// Finds the offset that there are `n` consecatvie zeros
+    fn find_n_consec_zero_with_align(mask: u64, n: u8, align: u8) -> Option<u8> {
+        let mut offset = 0;
+        while (!mask << offset).leading_ones() < n as u32 {
+            offset += align;
+            if offset >= 64 {
+                break;
+            }
+        }
+        if (!mask << offset).leading_ones() >= n as u32 {
+            Some(offset)
+        } else {
+            None
+        }
+    }
 
     #[test]
     fn test_n_consec_zero() {

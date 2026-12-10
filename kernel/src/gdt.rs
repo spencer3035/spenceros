@@ -140,16 +140,19 @@ const PROTECTED_MODE: u8 = 1 << 2;
 #[allow(dead_code)]
 const LONG_MODE: u8 = 1 << 1;
 
+#[allow(dead_code)]
 #[inline]
 const fn kernel_code_flags() -> AccessFlags {
     AccessFlags(PRESENT | PRIV_0 | CODE_DATA_DESCRIPTOR | EXECUTABLE | READ_WRITE | ACCESSED)
 }
 
+#[allow(dead_code)]
 #[inline]
 const fn kernel_data_flags() -> AccessFlags {
     AccessFlags(PRESENT | PRIV_0 | CODE_DATA_DESCRIPTOR | READ_WRITE | ACCESSED)
 }
 
+#[allow(dead_code)]
 #[inline]
 const fn extra_flags_long() -> ExtraFlags {
     ExtraFlags(GRANULARITY | LONG_MODE)
