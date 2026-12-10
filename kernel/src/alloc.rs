@@ -1,2 +1,4 @@
 pub use buddy::BUDDY_ALLOCATOR;
-mod buddy;
+
+pub type KernelAllocator = buddy::PhysicalMemoryAllocator;
+pub mod buddy;

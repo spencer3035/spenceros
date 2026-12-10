@@ -33,7 +33,6 @@ impl From<BuddyError> for AllocError {
     }
 }
 
-#[allow(dead_code)]
 pub struct PhysicalMemoryAllocator;
 
 unsafe impl GlobalAlloc for PhysicalMemoryAllocator {

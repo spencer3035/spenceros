@@ -19,6 +19,7 @@ pub mod font;
 pub mod framebuffer;
 pub mod gdt;
 pub mod keyboard_ps_2;
+pub mod kvec;
 pub mod mem;
 pub mod mutex;
 pub mod prealloc_array;
@@ -115,7 +116,7 @@ fn main_inner(mut info: MyBootInfo) {
     println!("Memory entries:");
     let mut prev = None;
     for entry in info.mem_info.iter() {
-        println_port!("{entry:X?}");
+        // println_port!("{entry:X?}");
 
         if let Some(prev) = prev
             && entry.start != prev
@@ -138,7 +139,7 @@ fn main_inner(mut info: MyBootInfo) {
         prev = Some(entry.end);
     }
 
-    println!("GDT: {:#X?}", gdt::GDT);
+    // println!("GDT: {:#X?}", gdt::GDT);
 
     println!("Press any key to continue:");
     let _ = kb.next_keypress();
