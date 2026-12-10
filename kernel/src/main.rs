@@ -163,55 +163,6 @@ fn main_inner(mut info: MyBootInfo) {
     // writeln!(port, "\nDone\n").unwrap();
 }
 
-const IDT_SIZE: usize = 16;
-
-#[repr(C, packed)]
-pub struct IdtDescriptor {
-    size: u16,
-    offset: u64,
-}
-
-static IDT_DESCRIPTOR: IdtDescriptor = IdtDescriptor {
-    size: IDT_SIZE as u16,
-    offset: 0,
-};
-
-static IDT: [IdtEntry; IDT_SIZE] = [const { IdtEntry::null() }; IDT_SIZE];
-
-#[repr(C)]
-pub struct IdtEntry {
-    // The lower 16 bits of the ISR's address
-    isr_low: u16,
-    // The GDT segment selector that the CPU will load into CS before calling the ISR
-    kernel_cs: u16,
-    // The IST in the TSS that the CPU will load into RSP; set to zero for now
-    ist: u8,
-    // Type and attributes; see the IDT page
-    attributes: u8,
-    // The higher 16 bits of the lower 32 bits of the ISR's address
-    isr_mid: u16,
-    // The higher 32 bits of the ISR's address
-    isr_high: u32,
-    // Set to zero
-    reserved: u32,
-}
-
-impl IdtEntry {
-    const fn null() -> Self {
-        Self {
-            isr_low: 0,
-            kernel_cs: 0,
-            ist: 0,
-            attributes: 0,
-            isr_mid: 0,
-            isr_high: 0,
-            reserved: 0,
-        }
-    }
-}
-
-// static IDT : [IdtEntry: 256] = [];
-
 /// This function is called on panic.
 #[panic_handler]
 #[cfg(not(test))]
