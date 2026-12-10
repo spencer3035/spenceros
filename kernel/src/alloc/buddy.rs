@@ -16,7 +16,7 @@ const BUDDY_1_PAGES_PER_BIT: usize = 64;
 const BUDDY_2_SIZE: usize = 1 << 2;
 const BUDDY_2_PAGES_PER_BIT: usize = 64 * 64;
 
-pub static BUDDY_ALLOCATOR: Mutex<BuddyAllocator> = Mutex::new(BuddyAllocator::new(0));
+pub static BUDDY_ALLOCATOR: Mutex<BuddyAllocator> = Mutex::new(BuddyAllocator::new());
 
 #[derive(Debug)]
 pub enum AllocError {
@@ -57,16 +57,15 @@ impl Page {
 }
 
 pub struct BuddyAllocator {
-    start_addr: usize,
     b0: Buddy<BUDDY_0_SIZE, BUDDY_0_PAGES_PER_BIT>,
     b1: Buddy<BUDDY_1_SIZE, BUDDY_1_PAGES_PER_BIT>,
     b2: Buddy<BUDDY_2_SIZE, BUDDY_2_PAGES_PER_BIT>,
 }
 
 impl BuddyAllocator {
-    const fn new(start_addr: usize) -> Self {
+    /// Creates a new uninit allocator
+    const fn new() -> Self {
         Self {
-            start_addr,
             b0: Buddy::new(),
             b1: Buddy::new(),
             b2: Buddy::new(),
