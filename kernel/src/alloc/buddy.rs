@@ -1,4 +1,4 @@
-use core::alloc::GlobalAlloc;
+use core::alloc::{Allocator, GlobalAlloc};
 
 use crate::mutex::Mutex;
 
@@ -55,7 +55,38 @@ impl Page {
     }
 }
 
+// 64 Bytes/page
+// Internally uses u64 => 64 pages per SIZE
+// 1 MB = 1024*1024 bytes = 256*64 pages * 64 bytes/page
+pub struct MbBuddyAllocator {
+    offset: usize,
+    // SIZE = 256, PAGES_PER_BIT = 1
+    buddy: Buddy<256, 1>,
+}
+
+unsafe impl Allocator for MbBuddyAllocator {
+    fn allocate(
+        &self,
+        layout: core::alloc::Layout,
+    ) -> Result<core::ptr::NonNull<[u8]>, core::alloc::AllocError> {
+        // We have 64 bytes per page for this alloc
+        let num_pages = layout.pad_to_align().size().div_ceil(64);
+        let page_align = (layout.align().overflowing_add(self.offset)).div_ceil(64);
+        if let Some(page) = self.buddy.get_free_page(num_pages, page_align as u32) {
+            let addr = page * 64 + self.offset;
+            todo!()
+        } else {
+            Err(core::alloc::AllocError)
+        }
+    }
+
+    unsafe fn deallocate(&self, ptr: core::ptr::NonNull<u8>, layout: core::alloc::Layout) {
+        todo!()
+    }
+}
+
 pub struct BuddyAllocator {
+    offset: usize,
     b0: Buddy<BUDDY_0_SIZE, BUDDY_0_PAGES_PER_BIT>,
     b1: Buddy<BUDDY_1_SIZE, BUDDY_1_PAGES_PER_BIT>,
     b2: Buddy<BUDDY_2_SIZE, BUDDY_2_PAGES_PER_BIT>,
@@ -65,10 +96,15 @@ impl BuddyAllocator {
     /// Creates a new uninit allocator
     const fn new() -> Self {
         Self {
+            offset: 0,
             b0: Buddy::new(),
             b1: Buddy::new(),
             b2: Buddy::new(),
         }
+    }
+
+    pub fn offset(&mut self, offset: usize) {
+        self.offset = offset;
     }
 
     fn buddy_level(layout: core::alloc::Layout) -> Option<usize> {
@@ -120,14 +156,16 @@ impl BuddyAllocator {
         self.b0.set_addr(page.addr, size_req)?;
         self.b1.set_addr(page.addr, size_req)?;
         self.b2.set_addr(page.addr, size_req)?;
-        Ok(page.addr as *mut u8)
+        let addr = page.addr + self.offset;
+        Ok(addr as *mut u8)
     }
 
     pub fn dealloc(&mut self, ptr: *mut u8, layout: core::alloc::Layout) -> Result<(), AllocError> {
         let size = layout.pad_to_align().size();
-        self.b0.unset_addr(ptr.addr(), size)?;
-        self.b1.unset_addr(ptr.addr(), size)?;
-        self.b2.unset_addr(ptr.addr(), size)?;
+        let addr = ptr.addr() - self.offset;
+        self.b0.unset_addr(addr, size)?;
+        self.b1.unset_addr(addr, size)?;
+        self.b2.unset_addr(addr, size)?;
         Ok(())
     }
 }
