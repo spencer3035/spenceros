@@ -348,6 +348,7 @@ impl<const N: usize, const P: usize> Buddy<N, P> {
         while bits_to_set >= 64 {
             bits_to_set -= 64;
             self.masks[start_ii] = 0;
+            start_ii += 1;
         }
 
         if bits_to_set > 0 {
