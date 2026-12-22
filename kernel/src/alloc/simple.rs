@@ -1,61 +1,44 @@
-use core::alloc::Allocator;
+use core::alloc::Layout;
 
-use crate::mutex::Mutex;
+struct SimpleAllocator {
+    // 1 Kb
+    arena: [u8; 1024],
+    mask: BitMask<{ 1024 / 64 / 8 }>,
+}
 
-struct SimpleAllocator;
+enum AllocError {
+    OutOfRange,
+}
 
-const MAX_ALLOCS: usize = 1024;
+struct BitMask<const N: usize> {
+    mask: [u64; N],
+}
 
-static ALLOC_DATA: Mutex<SimpleAllocData> = Mutex::new(SimpleAllocData::new());
+impl<const N: usize> BitMask<N> {
+    const MAX_ALLOC: usize = N * 8 * 64;
 
-impl SimpleAllocator {
-    pub unsafe fn init(addr: usize, size: usize) {
-        let mut data = ALLOC_DATA.lock();
-        data.start_addr = addr;
-        data.size = size;
+    const fn max_alloc() -> usize {
+        Self::MAX_ALLOC
+    }
+
+    pub fn set(&mut self, addr: usize, size: usize) -> Result<(), AllocError> {
+        if addr + size > Self::MAX_ALLOC {
+            return Err(AllocError::OutOfRange);
+        }
+        let start_ii = addr / 64;
+        Ok(())
     }
 }
 
-unsafe impl Allocator for SimpleAllocator {
+impl SimpleAllocator {
     fn allocate(
         &self,
         layout: core::alloc::Layout,
     ) -> Result<core::ptr::NonNull<[u8]>, core::alloc::AllocError> {
-        let mut data = ALLOC_DATA.lock();
-        let mut next_free = 0;
-        data.alloc_sizes
-            .iter()
-            .take(data.num_allocs)
-            .for_each(|alloc_size| next_free += alloc_size);
-
         todo!()
     }
 
     unsafe fn deallocate(&self, ptr: core::ptr::NonNull<u8>, layout: core::alloc::Layout) {
         todo!()
-    }
-}
-
-struct SimpleAllocData {
-    start_addr: usize,
-    size: usize,
-    num_allocs: usize,
-    alloc_sizes: [usize; MAX_ALLOCS],
-    alloc_addrs: [usize; MAX_ALLOCS],
-}
-
-pub struct SingleAlloc {
-    addr: usize,
-    size: usize,
-}
-
-impl SimpleAllocData {
-    const fn new() -> Self {
-        Self {
-            start_addr: 0,
-            size: 0,
-            num_allocs: 0,
-            alloc_sizes: [0; MAX_ALLOCS],
-        }
     }
 }

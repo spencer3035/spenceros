@@ -8,7 +8,6 @@ use bootloader_api::BootInfo;
 use core::fmt::Write;
 
 use crate::{
-    alloc::BUDDY_ALLOCATOR,
     framebuffer::{FrameBuffer, FrameBufferDisplay},
     mem::PhysicalMemoryRegion,
     mutex::Mutex,
@@ -111,8 +110,6 @@ fn main_inner(mut info: MyBootInfo) {
 
     loggers::println!("test");
 
-    let mut buddy_alloc = BUDDY_ALLOCATOR.lock();
-
     println!("Memory entries:");
     let mut prev = None;
     for entry in info.mem_info.iter() {
@@ -126,7 +123,7 @@ fn main_inner(mut info: MyBootInfo) {
             let end = entry.start as usize;
             let size = end - start;
             // println_port!("Reserving unaccessable 0x{start:X}, 0x{end:X}");
-            buddy_alloc.reserve_addr(start, size);
+            // buddy_alloc.reserve_addr(start, size);
         }
 
         if !entry.usable {
@@ -134,7 +131,7 @@ fn main_inner(mut info: MyBootInfo) {
             let size = entry.len() as usize;
             // let end = entry.end;
             // println_port!("Reserving unusable 0x{start:X}, 0x{end:X}");
-            buddy_alloc.reserve_addr(start, size);
+            // buddy_alloc.reserve_addr(start, size);
         }
         prev = Some(entry.end);
     }
